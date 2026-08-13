@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Professional offline typing speed test with WPM, accuracy, history, custom text, multiple durations and keyboard-friendly controls.">
+<title>Professional Typing Test</title>
+<style>
+:root{
+  --bg:#0b1120;--panel:#111827;--panel2:#172033;--text:#e5e7eb;--muted:#94a3b8;
+  --accent:#38bdf8;--accent2:#0ea5e9;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;
+  --border:#263449;--shadow:0 24px 70px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#13243d 0,#0b1120 48%,#070b14 100%);
+color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(1100px,calc(100% - 28px));margin:0 auto;padding:28px 0 50px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.brand h1{margin:0;font-size:clamp(25px,4vw,38px);letter-spacing:-.03em}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#172033;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700}
+.btn:hover{border-color:#3d587c;background:#1b2940}
+.btn.primary{background:var(--accent2);border-color:var(--accent2);color:white}
+.btn.primary:hover{background:#0284c7}
+.panel{background:rgba(17,24,39,.88);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.controls{padding:16px;display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:end}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+select,input,textarea{width:100%;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:10px;outline:none}
+select,input{padding:10px 12px}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.stat{padding:16px;text-align:center;background:rgba(23,32,51,.85);border:1px solid var(--border);border-radius:14px}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.stat strong{display:block;margin-top:5px;font-size:25px}
+.stat:nth-child(2) strong{color:var(--good)} .stat:nth-child(3) strong{color:var(--warn)}
+.test{margin-top:14px;padding:20px}
+.testhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.testhead h2{margin:0;font-size:16px}.status{color:var(--muted);font-size:13px}
+#sample{min-height:190px;max-height:330px;overflow:auto;padding:20px;background:#080e19;border:1px solid var(--border);border-radius:14px;font:20px/1.8 "Courier New",monospace;letter-spacing:.4px}
+.char-untyped{color:#64748b}.char-correct{color:var(--good)}.char-incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad)}
+.char-current{background:#075985;color:#f8fafc;border-radius:4px;padding:0 2px;animation:blink 1s infinite}
+@keyframes blink{50%{background:#0369a1}}
+#input{margin-top:12px;min-height:130px;padding:16px;font:19px/1.65 "Courier New",monospace;resize:vertical}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:12px}
+.panel-pad{padding:20px;margin-top:14px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-title h3{margin:0;font-size:16px}
+.history{width:100%;border-collapse:collapse;font-size:13px}
+.history th,.history td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+.history th{color:var(--muted);font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}.dialog{width:min(470px,100%);padding:24px}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.result{padding:14px;background:#0b1220;border:1px solid var(--border);border-radius:12px}
+.result span{display:block;color:var(--muted);font-size:12px}.result b{display:block;font-size:22px;margin-top:4px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.footer{text-align:center;color:#64748b;font-size:12px;margin-top:22px}
+@media(max-width:760px){
+ .controls{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.stats .stat:last-child{grid-column:span 2}
+ .header{align-items:flex-start;flex-direction:column}.test{padding:14px}#sample{font-size:17px}.settings{grid-template-columns:1fr}
+}
+@media(max-width:450px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="header">
+  <div class="brand">
+    <h1>Professional Typing Test</h1>
+    <p>Measure typing speed, accuracy and consistency — entirely in your browser.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" id="themeBtn" type="button">Toggle Theme</button>
+    <button class="btn" id="clearHistoryBtn" type="button">Clear History</button>
+  </div>
+</header>
+
+<section class="panel controls">
+  <div class="field">
+    <label for="duration">Test Duration</label>
+    <select id="duration">
+      <option value="15">15 seconds</option><option value="30">30 seconds</option>
+      <option value="60" selected>60 seconds</option><option value="120">120 seconds</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="mode">Text Mode</label>
+    <select id="mode"><option value="random">Random Text</option><option value="custom">Custom Text</option></select>
+  </div>
+  <button class="btn" id="newTextBtn" type="button">New Text</button>
+  <button class="btn primary" id="startBtn" type="button">Start Test</button>
+</section>
+
+<section class="stats">
+  <div class="stat"><small>Time Left</small><strong id="timer">60s</strong></div>
+  <div class="stat"><small>WPM</small><strong id="wpm">0</strong></div>
+  <div class="stat"><small>Accuracy</small><strong id="accuracy">0%</strong></div>
+  <div class="stat"><small>Characters</small><strong id="chars">0</strong></div>
+  <div class="stat"><small>Errors</small><strong id="errors">0</strong></div>
+</section>
+
+<section class="panel test">
+  <div class="testhead"><h2>Typing Area</h2><span class="status" id="status">Ready to start</span></div>
+  <div id="sample" aria-label="Text to type"></div>
+  <textarea id="input" rows="4" maxlength="1000" disabled placeholder="Click Start Test and begin typing..."></textarea>
+  <div class="bottom">
+    <span class="hint">Tip: Focus stays in the typing box while the test is running.</span>
+    <button class="btn" id="resetBtn" type="button">Reset</button>
+  </div>
+</section>
+
+<section class="panel panel-pad" id="customPanel" style="display:none">
+  <div class="section-title"><h3>Custom Text</h3><span class="hint">Paste a paragraph or practice text.</span></div>
+  <textarea id="customText" rows="5" placeholder="Enter your own typing practice text here..."></textarea>
+</section>
+
+<section class="panel panel-pad">
+  <div class="section-title"><h3>Recent Results</h3><span class="hint">Saved locally on this device</span></div>
+  <div id="historyWrap"></div>
+</section>
+
+<footer class="footer">Professional Typing Test • Offline-friendly • No account required</footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="panel dialog">
+   <div class="section-title"><h3>Test Completed!</h3><button class="btn" id="closeModal" type="button">×</button></div>
+   <div class="result-grid">
+    <div class="result"><span>WPM</span><b id="rWpm">0</b></div>
+    <div class="result"><span>Accuracy</span><b id="rAcc">0%</b></div>
+    <div class="result"><span>Correct Characters</span><b id="rCorrect">0</b></div>
+    <div class="result"><span>Incorrect Characters</span><b id="rIncorrect">0</b></div>
+    <div class="result"><span>Characters Typed</span><b id="rChars">0</b></div>
+    <div class="result"><span>Time Taken</span><b id="rTime">0s</b></div>
+   </div>
+   <button class="btn primary" id="againBtn" type="button" style="width:100%">Try Again</button>
+ </div>
+</div>
+
+<script>
+const paragraphs=[
+"The quick brown fox jumps over the lazy dog. This classic pangram is often used to test typefaces and keyboard layouts. It contains every letter of the English alphabet, making it a comprehensive tool for practice.",
+"Technology is rapidly transforming our world. From artificial intelligence to renewable energy, innovations are paving the way for a future that was once the realm of science fiction. Adapting to these changes is key.",
+"Learning a new skill requires dedication and consistent effort. Whether it's coding, playing a musical instrument, or mastering a new language, the journey is often as rewarding as the destination itself. Embrace challenges.",
+"The ocean's depths hold mysteries yet to be uncovered. Marine biologists explore its vast ecosystems, discovering new species and understanding the delicate balance of life beneath the waves. Protect our blue planet.",
+"To achieve great things, two things are needed: a plan, and not quite enough time. This paradoxical wisdom often rings true in creative endeavors and high-stakes projects, pushing individuals to innovate under pressure.",
+"A journey of a thousand miles begins with a single step. This ancient proverb reminds us that even the most daunting tasks are achievable if broken down into smaller, manageable actions. Start today, no matter how small.",
+"The art of communication is the language of leadership. Clearly conveying ideas, listening empathetically, and inspiring action are essential qualities for anyone looking to make a positive impact in their community or workplace.",
+"Reading books opens windows to different worlds and perspectives. It expands our knowledge, enhances our vocabulary, and fosters critical thinking. Make reading a daily habit for lifelong learning and personal growth.",
+"In the heart of the city, life moves at a relentless pace. Amidst the towering skyscrapers and bustling streets, countless stories unfold every second. Each individual contributes to the vibrant tapestry of urban existence.",
+"Stargazing on a clear night can be a humbling experience. The sheer scale of the universe, with its billions of galaxies and countless stars, puts our own existence into perspective. It sparks curiosity and wonder about our place in the cosmos."
+];
+
+const $=id=>document.getElementById(id);
+const sample=$("sample"), input=$("input"), duration=$("duration"), mode=$("mode");
+let text="", status="waiting", timer=null, startedAt=0, timeLeft=60, lastTick=0;
+let correct=0, incorrect=0, history=JSON.parse(localStorage.getItem("typingHistory")||"[]");
+
+function chooseText(){
+ if(mode.value==="custom" && $("customText").value.trim()) return $("customText").value.trim();
+ return paragraphs[Math.floor(Math.random()*paragraphs.length)];
+}
+function renderText(){
+ text=chooseText(); sample.innerHTML="";
+ [...text].forEach(c=>{const s=document.createElement("span");s.textContent=c;s.className="char-untyped";sample.appendChild(s)});
+ if(text) sample.children[0].className="char-current";
+ input.maxLength=text.length;
+}
+function reset(){
+ clearInterval(timer); status="waiting"; timeLeft=+duration.value; correct=incorrect=0; startedAt=0;
+ input.value=""; input.disabled=true; $("startBtn").disabled=false; $("startBtn").textContent="Start Test";
+ $("newTextBtn").disabled=false; $("resetBtn").disabled=false;
+ $("timer").textContent=timeLeft+"s"; $("wpm").textContent="0"; $("accuracy").textContent="0%";
+ $("chars").textContent="0"; $("errors").textContent="0"; $("status").textContent="Ready to start";
+ renderText();
+}
+function start(){
+ if(status==="running")return;
+ status="running"; timeLeft=+duration.value; startedAt=performance.now(); lastTick=startedAt;
+ input.disabled=false; input.value=""; input.focus(); $("startBtn").disabled=true; $("newTextBtn").disabled=true;
+ $("resetBtn").disabled=true; $("status").textContent="Typing…";
+ timer=setInterval(tick,250); process();
+}
+function tick(){
+ const elapsed=(performance.now()-startedAt)/1000;
+ timeLeft=Math.max(0,+duration.value-elapsed);
+ $("timer").textContent=Math.ceil(timeLeft)+"s";
+ if(timeLeft<=0) finish(false);
+}
+function process(){
+ if(status!=="running")return;
+ const typed=input.value;
+ correct=incorrect=0;
+ [...text].forEach((c,i)=>{
+   const s=sample.children[i];
+   if(i<typed.length){
+     if(typed[i]===c){s.className="char-correct";correct++}
+     else{s.className="char-incorrect";incorrect++}
+   }else if(i===typed.length)s.className="char-current";
+   else s.className="char-untyped";
+ });
+ $("chars").textContent=typed.length; $("errors").textContent=incorrect;
+ $("accuracy").textContent=(typed.length?Math.round(correct/typed.length*100):0)+"%";
+ const elapsed=Math.max(.01,(performance.now()-startedAt)/1000);
+ $("wpm").textContent=Math.round((correct/5)/(elapsed/60));
+ const current=sample.children[Math.min(typed.length,text.length-1)];
+ if(current) current.scrollIntoView({block:"nearest",inline:"nearest"});
+ if(typed.length===text.length) finish(true);
+}
+function finish(completed){
+ if(status!=="running")return; clearInterval(timer); status="finished"; input.disabled=true;
+ const elapsed=completed?Math.max(.01,(performance.now()-startedAt)/1000):+duration.value;
+ const chars=input.value.length, wpm=Math.round((correct/5)/(elapsed/60));
+ const acc=chars?Math.round(correct/chars*100):0;
+ $("wpm").textContent=wpm;$("accuracy").textContent=acc+"%";$("timer").textContent=Math.ceil(Math.max(0,+duration.value-elapsed))+"s";
+ $("status").textContent=completed?"Completed":"Time's up";
+ const result={date:new Date().toLocaleString(),duration:+duration.value,wpm,accuracy:acc,characters:chars,errors:incorrect,time:Math.round(elapsed)};
+ history.unshift(result); history=history.slice(0,10); localStorage.setItem("typingHistory",JSON.stringify(history)); renderHistory();
+ $("rWpm").textContent=wpm;$("rAcc").textContent=acc+"%";$("rCorrect").textContent=correct;$("rIncorrect").textContent=incorrect;
+ $("rChars").textContent=chars;$("rTime").textContent=Math.round(elapsed)+"s";$("modal").classList.add("show");
+ $("startBtn").disabled=false;$("startBtn").textContent="Start Test";$("resetBtn").disabled=false;$("newTextBtn").disabled=false;
+}
+function renderHistory(){
+ if(!history.length){$("historyWrap").innerHTML='<div class="empty">No results yet. Complete your first test to see your history.</div>';return}
+ let rows=history.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${r.duration}s</td><td><b>${r.wpm}</b></td><td>${r.accuracy}%</td><td>${r.characters}</td><td>${r.errors}</td></tr>`).join("");
+ $("historyWrap").innerHTML=`<div style="overflow:auto"><table class="history"><thead><tr><th>Date</th><th>Time</th><th>WPM</th><th>Accuracy</th><th>Chars</th><th>Errors</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+mode.onchange=()=>{$("customPanel").style.display=mode.value==="custom"?"block":"none";reset()};
+duration.onchange=reset;
+$("startBtn").onclick=start;$("resetBtn").onclick=reset;$("newTextBtn").onclick=()=>{reset()};
+input.addEventListener("input",process);
+$("againBtn").onclick=()=>{$("modal").classList.remove("show");reset();start()};
+$("closeModal").onclick=()=>$("modal").classList.remove("show");
+$("clearHistoryBtn").onclick=()=>{if(confirm("Clear all saved typing results?")){history=[];localStorage.removeItem("typingHistory");renderHistory()}};
+$("themeBtn").onclick=()=>{
+ document.body.classList.toggle("light");
+ if(document.body.classList.contains("light")){
+  document.documentElement.style.setProperty("--bg","#f1f5f9");document.documentElement.style.setProperty("--panel","#ffffff");
+  document.documentElement.style.setProperty("--panel2","#f8fafc");document.documentElement.style.setProperty("--text","#0f172a");
+  document.documentElement.style.setProperty("--muted","#64748b");document.documentElement.style.setProperty("--border","#cbd5e1");
+  document.documentElement.style.setProperty("--shadow","0 20px 50px rgba(15,23,42,.12)");
+ }else location.reload();
+};
+$("customText").addEventListener("input",()=>{if(mode.value==="custom"&&status==="waiting")renderText()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("show")});
+reset();renderHistory();
+</script>
+</body>
+</html>
